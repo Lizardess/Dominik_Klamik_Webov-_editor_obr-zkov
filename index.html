@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="sk">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Image Studio</title>
+    <!-- tvoj celý kód ostáva rovnaký, zmeň iba CSS takto -->
+
+<style>
+    :root {
+        --bg: #0b0f19;
+        --panel: #111827;
+        --panel-2: #1f2937;
+        --border: #334155;
+        --accent: #00aaff;
+        --accent-2: #4f46e5;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --danger: #ef4444;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: Arial, Helvetica, sans-serif;
+        color: var(--text);
+        background:
+            radial-gradient(circle at top left, rgba(0, 170, 255, 0.12), transparent 25%),
+            radial-gradient(circle at top right, rgba(79, 70, 229, 0.16), transparent 25%),
+            linear-gradient(135deg, #020617, #0b1120 45%, #111827 100%);
+    }
+
+    .back-btn {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        color: #fff;
+        text-decoration: none;
+        font-size: 1.05rem;
+        font-weight: 600;
+        background: rgba(0, 170, 255, 0.18);
+        padding: 10px 18px;
+        border-radius: 50px;
+        z-index: 1000;
+        backdrop-filter: blur(6px);
+        border: 1px solid rgba(0, 170, 255, 0.3);
+        transition: 0.25s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .back-btn:hover {
+        background: rgba(0, 170, 255, 0.35);
+        transform: translateY(-1px);
+    }
+
+    .container {
+        width: min(1400px, calc(100% - 32px));
+        margin: 90px auto 30px;
+    }
+
+    .hero {
+        background: rgba(17, 24, 39, 0.85);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 20px;
+        padding: 28px;
+        margin-bottom: 22px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .hero h1 {
+        margin: 0 0 10px;
+        font-size: 2.4rem;
+        color: #fff;
+    }
+
+    .hero p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.7;
+        font-size: 1rem;
+    }
+
+    .layout {
+        display: grid;
+        grid-template-columns: 360px 1fr;
+        gap: 22px;
+        align-items: start;
+    }
+
+    .panel {
+        background: rgba(17, 24, 39, 0.88);
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        border-radius: 20px;
+        padding: 22px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .controls {
+        position: sticky;
+        top: 80px;
+        height: fit-content;
+    }
+
+    .viewer {
+        position: sticky;
+        top: 80px;
+        align-self: start;
+        height: fit-content;
+    }
+
+    .section {
+        margin-bottom: 24px;
+    }
+
+    .section h2 {
+        margin: 0 0 10px;
+        font-size: 1.2rem;
+    }
+
+    .section p {
+        margin: 0 0 14px;
+        color: var(--muted);
+        line-height: 1.6;
+    }
+
+    .upload-area {
+        border: 2px dashed rgba(0, 170, 255, 0.45);
+        border-radius: 16px;
+        padding: 24px 16px;
+        text-align: center;
+        background: rgba(0, 170, 255, 0.05);
+        cursor: pointer;
+        transition: 0.25s;
+    }
+
+    .upload-area:hover,
+    .upload-area.dragover {
+        background: rgba(0, 170, 255, 0.12);
+        border-color: #fff;
+        transform: scale(1.01);
+    }
+
+    .upload-area .icon {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+    }
+
+    .upload-area strong {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 1.05rem;
+    }
+
+    .upload-area span {
+        display: block;
+        color: var(--muted);
+        font-size: 0.95rem;
+        line-height: 1.5;
+    }
+
+    .tool-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    button {
+        border: none;
+        border-radius: 14px;
+        padding: 12px 14px;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        color: white;
+        background: linear-gradient(135deg, rgba(0, 170, 255, 0.9), rgba(79, 70, 229, 0.95));
+        transition: 0.2s;
+    }
+
+    button:hover:not(:disabled) {
+        transform: translateY(-1px);
+        opacity: 0.95;
+    }
+
+    button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+
+    .secondary {
+        background: rgba(51, 65, 85, 0.9);
+    }
+
+    .danger {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.92), rgba(244, 63, 94, 0.92));
+    }
+
+    .action-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .slider-box {
+        background: rgba(2, 6, 23, 0.35);
+        border: 1px solid rgba(148, 163, 184, 0.12);
+        border-radius: 14px;
+        padding: 14px;
+        margin-bottom: 12px;
+    }
+
+    .slider-top {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        gap: 10px;
+    }
+
+    input[type="range"] {
+        width: 100%;
+        accent-color: var(--accent);
+    }
+
+    .viewer .top-info {
+        margin-bottom: 18px;
+    }
+
+    .viewer .top-info h2 {
+        margin: 0 0 8px;
+    }
+
+    .viewer .top-info p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.6;
+    }
+
+    .canvas-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+    }
+
+    .canvas-card {
+        background: rgba(31, 41, 55, 0.75);
+        border: 1px solid rgba(148, 163, 184, 0.12);
+        border-radius: 18px;
+        padding: 16px;
+    }
+
+    .canvas-card h3 {
+        margin: 0 0 6px;
+    }
+
+    .canvas-card p {
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 0.95rem;
+    }
+
+    .canvas-wrap {
+        min-height: 340px;
+        border-radius: 14px;
+        border: 1px solid rgba(148, 163, 184, 0.12);
+        background:
+            linear-gradient(45deg, #0b1220 25%, #111827 25%, #111827 50%, #0b1220 50%, #0b1220 75%, #111827 75%, #111827 100%);
+        background-size: 28px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: auto;
+        padding: 12px;
+    }
+
+    .placeholder {
+        color: var(--muted);
+        text-align: center;
+        line-height: 1.7;
+        max-width: 28ch;
+    }
+
+    canvas {
+        max-width: 100%;
+        max-height: 520px;
+        display: none;
+        border-radius: 10px;
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .status-bar {
+        margin-top: 12px;
+        border-radius: 12px;
+        padding: 12px 14px;
+        background: rgba(2, 6, 23, 0.35);
+        border: 1px solid rgba(148, 163, 184, 0.1);
+        color: var(--muted);
+        font-size: 0.94rem;
+        line-height: 1.5;
+    }
+
+    .status-bar strong {
+        color: white;
+    }
+
+    .status {
+        color: #7dd3fc;
+        font-weight: bold;
+    }
+
+    .note {
+        font-size: 0.88rem;
+        color: var(--muted);
+        margin-top: 12px;
+        line-height: 1.5;
+    }
+
+    @media (max-width: 1100px) {
+        .layout {
+            grid-template-columns: 1fr;
+        }
+
+        .controls,
+        .viewer {
+            position: static;
+        }
+
+        .canvas-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 700px) {
+        .tool-grid,
+        .action-row {
+            grid-template-columns: 1fr;
+        }
+
+        .hero h1 {
+            font-size: 1.9rem;
+        }
+
+        .container {
+            width: min(100% - 18px, 1400px);
+        }
+    }
+</style>
+</head>
+
+<body>
+    <a href="/" class="back-btn">
+        <span>←</span> Späť na portál
+    </a>
+
+    <div class="container">
+        <section class="hero">
+            <h1>Smart Image Studio</h1>
+            <p>
+                Nahraj obrázok a upravuj ho priamo v prehliadači. Aplikácia funguje úplne client-side,
+                bez backendu. Podporuje upload, drag & drop, filtre, otočenie, preklopenie,
+                jas, kontrast a stiahnutie výsledku ako PNG.
+            </p>
+        </section>
+
+        <section class="layout">
+            <aside class="panel controls">
+                <div class="section">
+                    <h2>1. Nahraj obrázok</h2>
+                    <p>Podporované sú bežné formáty ako PNG, JPG, JPEG alebo WEBP.</p>
+
+                    <div class="upload-area" id="drop-zone">
+                        <div class="icon">📸</div>
+                        <strong>Nahraj obrázok</strong>
+                        <span>Potiahni sem súbor alebo klikni pre výber.</span>
+                        <input type="file" id="file-input" accept="image/*" style="display: none;">
+                    </div>
+                    <button id="demoBtn" class="secondary" style="width:100%; margin-top:12px;">
+    Načítať demo obrázok
+</button>
+                    
+                </div>
+
+                <div class="section">
+                    <h2>2. Rýchle efekty</h2>
+                    <p>Tlačidlá vykonajú operáciu nad aktuálnou verziou obrázka.</p>
+
+                    <div class="tool-grid">
+                        <button class="tool-btn" data-action="grayscale" disabled>Grayscale</button>
+                        <button class="tool-btn" data-action="invert" disabled>Invert</button>
+                        <button class="tool-btn" data-action="blur" disabled>Blur</button>
+                        <button class="tool-btn" data-action="sharpen" disabled>Sharpen</button>
+                        <button class="tool-btn" data-action="edge" disabled>Edge Detect</button>
+                        <button class="tool-btn" data-action="pixelate" disabled>Pixelate</button>
+                        <button class="tool-btn" data-action="rotateLeft" disabled>↺ Otoč vľavo</button>
+                        <button class="tool-btn" data-action="rotateRight" disabled>↻ Otoč vpravo</button>
+                        <button class="tool-btn" data-action="flipHorizontal" disabled>Flip horizontálne</button>
+                        <button class="tool-btn" data-action="flipVertical" disabled>Flip vertikálne</button>
+                        <button class="tool-btn" data-action="sepia" disabled>Sepia</button>
+                        <button class="tool-btn" data-action="neon" disabled>Neon</button>
+                        <button class="tool-btn" data-action="vignette" disabled>Vignette</button>
+                        <button class="tool-btn" data-action="random" disabled>Random FX</button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>3. Jemné nastavenia</h2>
+                    <p>Posuvníky upravia jas a kontrast podľa aktuálnej základnej verzie obrázka.</p>
+
+                    <div class="slider-box">
+                        <div class="slider-top">
+                            <span>Jas</span>
+                            <strong id="brightnessValue">0</strong>
+                        </div>
+                        <input type="range" id="brightness" min="-100" max="100" value="0" disabled>
+                    </div>
+
+                    <div class="slider-box">
+                        <div class="slider-top">
+                            <span>Kontrast</span>
+                            <strong id="contrastValue">0</strong>
+                        </div>
+                        <input type="range" id="contrast" min="-100" max="100" value="0" disabled>
+                    </div>
+
+                    <div class="slider-box">
+                      <div class="slider-top">
+                          <span>Sýtosť</span>
+                          <strong id="saturationValue">0</strong>
+                      </div>
+                      <input type="range" id="saturation" min="-100" max="100" value="0" disabled>
+                    </div>
+                </div>
+
+                <div class="section">
+    <h2>4. Zmena veľkosti</h2>
+    <p>Zadaj nové rozmery obrázka v pixeloch.</p>
+
+    <div class="slider-box">
+        <div class="slider-top">
+            <span>Šírka</span>
+            <strong>px</strong>
+        </div>
+        <input type="number" id="resizeWidth" min="1" placeholder="šírka" disabled
+            style="width:100%; padding:10px; border-radius:10px; border:none;">
+    </div>
+
+    <div class="slider-box">
+        <div class="slider-top">
+            <span>Výška</span>
+            <strong>px</strong>
+        </div>
+        <input type="number" id="resizeHeight" min="1" placeholder="výška" disabled
+            style="width:100%; padding:10px; border-radius:10px; border:none;">
+    </div>
+
+    <label style="display:flex; gap:10px; align-items:center; color:#94a3b8; margin-bottom:12px;">
+        <input type="checkbox" id="keepAspect" checked disabled>
+        Zachovať pomer strán
+    </label>
+
+    <button id="resizeBtn" style="width:100%;" disabled>Použiť veľkosť</button>
+</div>
+                <div class="section">
+                    <div class="action-row">
+                        <button id="resetBtn" class="secondary" disabled>Reset</button>
+                        <button id="downloadBtn" disabled>Stiahnuť PNG</button>
+                    </div>
+                    
+                </div>
+            </aside>
+
+            <section class="panel viewer">
+                <div class="top-info">
+                    <h2>Výsledok spracovania</h2>
+                    <p>
+                        Vľavo je originál, vpravo upravený výstup. Po nahratí obrázka sa aktivujú filtre a ďalšie úpravy.
+                    </p>
+                </div>
+
+                <div class="canvas-grid">
+                    <article class="canvas-card">
+                        <h3>Originál</h3>
+                        <p>Pôvodne nahratý obrázok bez úprav.</p>
+
+                        <div class="canvas-wrap">
+                            <div class="placeholder" id="originalPlaceholder">
+                                Sem sa zobrazí originálny obrázok po nahratí.
+                            </div>
+                            <canvas id="originalCanvas"></canvas>
+                        </div>
+
+                        <div class="status-bar" id="originalInfo">
+                            <strong>Rozmery:</strong> —
+                        </div>
+                    </article>
+
+                    <article class="canvas-card">
+                        <h3>Upravený výstup</h3>
+                        <p>Aktuálny výsledok po aplikovaní filtrov a úprav.</p>
+
+                        <div class="canvas-wrap">
+                            <div class="placeholder" id="editedPlaceholder">
+                                Po nahratí obrázka sa tu zobrazí výsledok pripravený na úpravy a export.
+                            </div>
+                            <canvas id="editedCanvas"></canvas>
+                        </div>
+
+                        <div class="status-bar">
+                            <div><strong>Rozmery:</strong> <span id="editedInfo">—</span></div>
+                            <div><strong>Aktívna úprava:</strong> <span id="effectInfo" class="status">Žiadna</span></div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+        </section>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+
+        const originalCanvas = document.getElementById('originalCanvas');
+        const editedCanvas = document.getElementById('editedCanvas');
+        const originalCtx = originalCanvas.getContext('2d', { willReadFrequently: true });
+        const editedCtx = editedCanvas.getContext('2d', { willReadFrequently: true });
+
+        const originalPlaceholder = document.getElementById('originalPlaceholder');
+        const editedPlaceholder = document.getElementById('editedPlaceholder');
+
+        const originalInfo = document.getElementById('originalInfo');
+        const editedInfo = document.getElementById('editedInfo');
+        const effectInfo = document.getElementById('effectInfo');
+
+        const resizeWidthInput = document.getElementById('resizeWidth');
+const resizeHeightInput = document.getElementById('resizeHeight');
+const keepAspectCheckbox = document.getElementById('keepAspect');
+const resizeBtn = document.getElementById('resizeBtn');
+
+let aspectRatio = 1;
+
+        const brightnessSlider = document.getElementById('brightness');
+        const contrastSlider = document.getElementById('contrast');
+        const brightnessValue = document.getElementById('brightnessValue');
+        const contrastValue = document.getElementById('contrastValue');
+        const saturationSlider = document.getElementById('saturation');
+        const saturationValue = document.getElementById('saturationValue');
+
+        const resetBtn = document.getElementById('resetBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const demoBtn = document.getElementById('demoBtn');
+        const toolButtons = Array.from(document.querySelectorAll('.tool-btn'));
+
+        const originalSourceCanvas = document.createElement('canvas');
+        const originalSourceCtx = originalSourceCanvas.getContext('2d', { willReadFrequently: true });
+
+        const baseCanvas = document.createElement('canvas');
+        const baseCtx = baseCanvas.getContext('2d', { willReadFrequently: true });
+
+        let hasImage = false;
+        let currentEffect = 'Žiadna';
+
+        function setControlsEnabled(enabled) {
+            toolButtons.forEach(btn => btn.disabled = !enabled);
+            brightnessSlider.disabled = !enabled;
+            contrastSlider.disabled = !enabled;
+            saturationSlider.disabled = !enabled;
+            resetBtn.disabled = !enabled;
+            downloadBtn.disabled = !enabled;
+            resizeWidthInput.disabled = !enabled;
+resizeHeightInput.disabled = !enabled;
+keepAspectCheckbox.disabled = !enabled;
+resizeBtn.disabled = !enabled;
+        }
+
+        function showCanvasElements() {
+            originalPlaceholder.style.display = 'none';
+            editedPlaceholder.style.display = 'none';
+            originalCanvas.style.display = 'block';
+            editedCanvas.style.display = 'block';
+        }
+
+        function clamp(value) {
+            return Math.max(0, Math.min(255, value));
+        }
+
+        function updateLabels(originalWidth, originalHeight, editedWidth = originalWidth, editedHeight = originalHeight) {
+    originalInfo.innerHTML = '<strong>Rozmery:</strong> ' + originalWidth + ' × ' + originalHeight + ' px';
+    editedInfo.textContent = editedWidth + ' × ' + editedHeight + ' px';
+}
+
+        function resetToneControls() {
+            brightnessSlider.value = 0;
+            contrastSlider.value = 0;
+            saturationSlider.value = 0;
+
+            brightnessValue.textContent = '0';
+            contrastValue.textContent = '0';
+            saturationValue.textContent = '0';
+        }
+
+        function setEffect(name) {
+            currentEffect = name;
+            effectInfo.textContent = name;
+        }
+
+        function drawOriginalPreview() {
+            originalCanvas.width = originalSourceCanvas.width;
+            originalCanvas.height = originalSourceCanvas.height;
+            originalCtx.clearRect(0, 0, originalCanvas.width, originalCanvas.height);
+            originalCtx.drawImage(originalSourceCanvas, 0, 0);
+        }
+
+        function copyBaseToEdited() {
+            editedCanvas.width = baseCanvas.width;
+            editedCanvas.height = baseCanvas.height;
+            editedCtx.clearRect(0, 0, editedCanvas.width, editedCanvas.height);
+            editedCtx.drawImage(baseCanvas, 0, 0);
+        }
+
+        function applyToneControlsOnly() {
+    if (!hasImage) return;
+
+    brightnessValue.textContent = brightnessSlider.value;
+    contrastValue.textContent = contrastSlider.value;
+    saturationValue.textContent = saturationSlider.value;
+
+    const brightness = Number(brightnessSlider.value);
+    const contrast = Number(contrastSlider.value);
+    const saturation = Number(saturationSlider.value);
+
+    const imageData = editedCtx.getImageData(0, 0, editedCanvas.width, editedCanvas.height);
+    const data = imageData.data;
+
+    const factor = (259 * (contrast + 255)) / (255 * (259 - contrast));
+    const satFactor = 1 + saturation / 100;
+
+    for (let i = 0; i < data.length; i += 4) {
+        let r = clamp(factor * (data[i] - 128) + 128 + brightness);
+        let g = clamp(factor * (data[i + 1] - 128) + 128 + brightness);
+        let b = clamp(factor * (data[i + 2] - 128) + 128 + brightness);
+
+        const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+
+        r = clamp(gray + (r - gray) * satFactor);
+        g = clamp(gray + (g - gray) * satFactor);
+        b = clamp(gray + (b - gray) * satFactor);
+
+        data[i] = r;
+        data[i + 1] = g;
+        data[i + 2] = b;
+    }
+
+    editedCtx.putImageData(imageData, 0, 0);
+}
+
+        function renderFromBase() {
+            if (!hasImage) return;
+            copyBaseToEdited();
+            applyToneControlsOnly();
+        }
+
+        function initializeWithImage(img) {
+            hasImage = true;
+            showCanvasElements();
+
+            originalSourceCanvas.width = img.naturalWidth;
+            originalSourceCanvas.height = img.naturalHeight;
+            originalSourceCtx.clearRect(0, 0, originalSourceCanvas.width, originalSourceCanvas.height);
+            originalSourceCtx.drawImage(img, 0, 0);
+
+            baseCanvas.width = img.naturalWidth;
+            baseCanvas.height = img.naturalHeight;
+            baseCtx.clearRect(0, 0, baseCanvas.width, baseCanvas.height);
+            baseCtx.drawImage(img, 0, 0);
+
+            drawOriginalPreview();
+            renderFromBase();
+            updateLabels(img.naturalWidth, img.naturalHeight);
+            resetToneControls();
+            setEffect('Žiadna');
+            
+
+            aspectRatio = img.naturalWidth / img.naturalHeight;
+resizeWidthInput.value = img.naturalWidth;
+resizeHeightInput.value = img.naturalHeight;
+setControlsEnabled(true);
+        }
+
+        function handleFiles(files) {
+            if (!files || files.length === 0) return;
+
+            const file = files[0];
+
+            if (!file.type.startsWith('image/')) {
+                alert('Prosím nahraj platný obrázok (PNG, JPG, JPEG, WEBP...).');
+                return;
+            }
+
+            const fileURL = URL.createObjectURL(file);
+            const img = new Image();
+
+            img.onload = function () {
+                initializeWithImage(img);
+                URL.revokeObjectURL(fileURL);
+            };
+
+            img.onerror = function () {
+                URL.revokeObjectURL(fileURL);
+                alert('Obrázok sa nepodarilo načítať.');
+            };
+
+            img.src = fileURL;
+        }
+
+        function commitEditedAsBase(effectName) {
+    baseCanvas.width = editedCanvas.width;
+    baseCanvas.height = editedCanvas.height;
+    baseCtx.clearRect(0, 0, baseCanvas.width, baseCanvas.height);
+    baseCtx.drawImage(editedCanvas, 0, 0);
+    setEffect(effectName);
+}
+
+        function applyPerPixel(fn) {
+            const imageData = editedCtx.getImageData(0, 0, editedCanvas.width, editedCanvas.height);
+            const data = imageData.data;
+
+            for (let i = 0; i < data.length; i += 4) {
+                fn(data, i);
+            }
+
+            editedCtx.putImageData(imageData, 0, 0);
+        }
+
+        function applyKernel(kernel, divisor = null, offset = 0) {
+            const side = Math.sqrt(kernel.length);
+            const halfSide = Math.floor(side / 2);
+
+            const src = editedCtx.getImageData(0, 0, editedCanvas.width, editedCanvas.height);
+            const sw = src.width;
+            const sh = src.height;
+            const srcData = src.data;
+
+            const output = editedCtx.createImageData(sw, sh);
+            const dstData = output.data;
+
+            const div = divisor ?? (kernel.reduce((sum, value) => sum + value, 0) || 1);
+
+            for (let y = 0; y < sh; y++) {
+                for (let x = 0; x < sw; x++) {
+                    let r = 0, g = 0, b = 0;
+                    const dstOffset = (y * sw + x) * 4;
+
+                    for (let ky = 0; ky < side; ky++) {
+                        for (let kx = 0; kx < side; kx++) {
+                            const scy = Math.min(sh - 1, Math.max(0, y + ky - halfSide));
+                            const scx = Math.min(sw - 1, Math.max(0, x + kx - halfSide));
+                            const srcOffset = (scy * sw + scx) * 4;
+                            const wt = kernel[ky * side + kx];
+
+                            r += srcData[srcOffset] * wt;
+                            g += srcData[srcOffset + 1] * wt;
+                            b += srcData[srcOffset + 2] * wt;
+                        }
+                    }
+
+                    dstData[dstOffset] = clamp(r / div + offset);
+                    dstData[dstOffset + 1] = clamp(g / div + offset);
+                    dstData[dstOffset + 2] = clamp(b / div + offset);
+                    dstData[dstOffset + 3] = srcData[dstOffset + 3];
+                }
+            }
+
+            editedCtx.putImageData(output, 0, 0);
+        }
+
+        function rotateBase(degrees) {
+            const radians = degrees * Math.PI / 180;
+
+            const temp = document.createElement('canvas');
+            const tctx = temp.getContext('2d');
+
+            const srcW = baseCanvas.width;
+            const srcH = baseCanvas.height;
+            const quarterTurn = Math.abs(degrees) % 180 !== 0;
+
+            temp.width = quarterTurn ? srcH : srcW;
+            temp.height = quarterTurn ? srcW : srcH;
+
+            tctx.translate(temp.width / 2, temp.height / 2);
+            tctx.rotate(radians);
+            tctx.drawImage(baseCanvas, -srcW / 2, -srcH / 2);
+
+            baseCanvas.width = temp.width;
+            baseCanvas.height = temp.height;
+            baseCtx.clearRect(0, 0, baseCanvas.width, baseCanvas.height);
+            baseCtx.drawImage(temp, 0, 0);
+
+            renderFromBase();
+            updateLabels(baseCanvas.width, baseCanvas.height);
+            
+            setEffect(degrees > 0 ? 'Otočenie vpravo' : 'Otočenie vľavo');
+        }
+
+        function flipBase(horizontal = true) {
+            const temp = document.createElement('canvas');
+            temp.width = baseCanvas.width;
+            temp.height = baseCanvas.height;
+
+            const tctx = temp.getContext('2d');
+            tctx.save();
+
+            if (horizontal) {
+                tctx.translate(temp.width, 0);
+                tctx.scale(-1, 1);
+            } else {
+                tctx.translate(0, temp.height);
+                tctx.scale(1, -1);
+            }
+
+            tctx.drawImage(baseCanvas, 0, 0);
+            tctx.restore();
+
+            baseCtx.clearRect(0, 0, baseCanvas.width, baseCanvas.height);
+            baseCtx.drawImage(temp, 0, 0);
+
+            renderFromBase();
+            
+            setEffect(horizontal ? 'Flip horizontálne' : 'Flip vertikálne');
+        }
+
+        function applyAction(action) {
+            if (!hasImage) return;
+
+            copyBaseToEdited();
+
+            switch (action) {
+                case 'grayscale':
+                    applyPerPixel((data, i) => {
+                        const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+                        data[i] = gray;
+                        data[i + 1] = gray;
+                        data[i + 2] = gray;
+                    });
+                    commitEditedAsBase('Grayscale');
+                    break;
+
+                case 'invert':
+                    applyPerPixel((data, i) => {
+                        data[i] = 255 - data[i];
+                        data[i + 1] = 255 - data[i + 1];
+                        data[i + 2] = 255 - data[i + 2];
+                    });
+                    commitEditedAsBase('Invert');
+                    break;
+
+                case 'blur':
+                    applyKernel([
+                        1, 2, 1,
+                        2, 4, 2,
+                        1, 2, 1
+                    ], 16);
+                    commitEditedAsBase('Blur');
+                    break;
+
+                case 'sharpen':
+                    applyKernel([
+                        0, -1, 0,
+                        -1, 5, -1,
+                        0, -1, 0
+                    ], 1);
+                    commitEditedAsBase('Sharpen');
+                    break;
+
+                case 'edge':
+                    applyKernel([
+                        -1, -1, -1,
+                        -1, 8, -1,
+                        -1, -1, -1
+                    ], 1, 128);
+                    commitEditedAsBase('Edge Detect');
+                    break;
+
+                case 'pixelate':
+                    const temp = document.createElement('canvas');
+                    const tctx = temp.getContext('2d');
+                    const scale = Math.max(8, Math.round(Math.min(baseCanvas.width, baseCanvas.height) / 40));
+
+                    temp.width = Math.max(1, Math.floor(baseCanvas.width / scale));
+                    temp.height = Math.max(1, Math.floor(baseCanvas.height / scale));
+
+                    tctx.imageSmoothingEnabled = false;
+                    tctx.drawImage(baseCanvas, 0, 0, temp.width, temp.height);
+
+                    editedCtx.imageSmoothingEnabled = false;
+                    editedCtx.clearRect(0, 0, editedCanvas.width, editedCanvas.height);
+                    editedCtx.drawImage(temp, 0, 0, temp.width, temp.height, 0, 0, editedCanvas.width, editedCanvas.height);
+                    editedCtx.imageSmoothingEnabled = true;
+
+                    commitEditedAsBase('Pixelate');
+                    break;
+
+                case 'sepia':
+    applyPerPixel((data, i) => {
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
+
+        data[i] = clamp(0.393 * r + 0.769 * g + 0.189 * b);
+        data[i + 1] = clamp(0.349 * r + 0.686 * g + 0.168 * b);
+        data[i + 2] = clamp(0.272 * r + 0.534 * g + 0.131 * b);
+    });
+    commitEditedAsBase('Sepia / Vintage');
+    break;
+
+case 'neon':
+    applyPerPixel((data, i) => {
+        data[i] = clamp(data[i] * 0.75 + 20);
+        data[i + 1] = clamp(data[i + 1] * 1.25 + 15);
+        data[i + 2] = clamp(data[i + 2] * 1.8 + 35);
+    });
+    applyKernel([
+        0, -1, 0,
+        -1, 5, -1,
+        0, -1, 0
+    ], 1);
+    commitEditedAsBase('Neon / Cyberpunk');
+    break;
+
+case 'vignette':
+    const imageData = editedCtx.getImageData(0, 0, editedCanvas.width, editedCanvas.height);
+    const data = imageData.data;
+    const width = editedCanvas.width;
+    const height = editedCanvas.height;
+    const centerX = width / 2;
+    const centerY = height / 2;
+    const maxDistance = Math.sqrt(centerX * centerX + centerY * centerY);
+
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+            const dx = x - centerX;
+            const dy = y - centerY;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            const vignette = 1 - Math.pow(distance / maxDistance, 1.8) * 0.75;
+
+            const index = (y * width + x) * 4;
+            data[index] = clamp(data[index] * vignette);
+            data[index + 1] = clamp(data[index + 1] * vignette);
+            data[index + 2] = clamp(data[index + 2] * vignette);
+        }
+    }
+
+    editedCtx.putImageData(imageData, 0, 0);
+    commitEditedAsBase('Vignette');
+    break;
+
+case 'random':
+    const effects = ['grayscale', 'invert', 'blur', 'sharpen', 'edge', 'pixelate', 'sepia', 'neon', 'vignette'];
+    const count = Math.floor(Math.random() * 5) + 2;
+
+    for (let i = 0; i < count; i++) {
+        const randomEffect = effects[Math.floor(Math.random() * effects.length)];
+        applyAction(randomEffect);
+    }
+
+    brightnessSlider.value = Math.floor(Math.random() * 81) - 40;
+    contrastSlider.value = Math.floor(Math.random() * 81) - 40;
+    saturationSlider.value = Math.floor(Math.random() * 121) - 20;
+
+    renderFromBase();
+    setEffect('Random FX chaos');
+    break;
+
+                case 'rotateLeft':
+                    rotateBase(-90);
+                    break;
+
+                case 'rotateRight':
+                    rotateBase(90);
+                    break;
+
+                case 'flipHorizontal':
+                    flipBase(true);
+                    break;
+
+                case 'flipVertical':
+                    flipBase(false);
+                    break;
+            }
+        }
+
+        function resetToOriginal() {
+            if (!hasImage) return;
+
+            baseCanvas.width = originalSourceCanvas.width;
+            baseCanvas.height = originalSourceCanvas.height;
+            baseCtx.clearRect(0, 0, baseCanvas.width, baseCanvas.height);
+            baseCtx.drawImage(originalSourceCanvas, 0, 0);
+
+            resetToneControls();
+            drawOriginalPreview();
+            renderFromBase();
+            updateLabels(originalSourceCanvas.width, originalSourceCanvas.height);
+            aspectRatio = originalSourceCanvas.width / originalSourceCanvas.height;
+resizeWidthInput.value = originalSourceCanvas.width;
+resizeHeightInput.value = originalSourceCanvas.height;
+            setEffect('Žiadna');
+        }
+
+        function resizeImage() {
+    if (!hasImage) return;
+
+    const newWidth = parseInt(resizeWidthInput.value);
+    const newHeight = parseInt(resizeHeightInput.value);
+
+    if (!newWidth || !newHeight || newWidth <= 0 || newHeight <= 0) {
+        alert('Zadaj platnú šírku a výšku.');
+        return;
+    }
+
+    const temp = document.createElement('canvas');
+    const tctx = temp.getContext('2d');
+
+    temp.width = newWidth;
+    temp.height = newHeight;
+
+    tctx.drawImage(baseCanvas, 0, 0, newWidth, newHeight);
+
+    baseCanvas.width = newWidth;
+    baseCanvas.height = newHeight;
+    baseCtx.clearRect(0, 0, baseCanvas.width, baseCanvas.height);
+    baseCtx.drawImage(temp, 0, 0);
+
+    renderFromBase();
+    updateLabels(originalSourceCanvas.width, originalSourceCanvas.height, newWidth, newHeight);
+    
+    setEffect('Zmena veľkosti');
+
+    aspectRatio = newWidth / newHeight;
+}
+
+        function loadDemoImage() {
+            const temp = document.createElement('canvas');
+            temp.width = 1000;
+            temp.height = 700;
+
+            const ctx = temp.getContext('2d');
+
+            const grad = ctx.createLinearGradient(0, 0, temp.width, temp.height);
+            grad.addColorStop(0, '#00aaff');
+            grad.addColorStop(0.5, '#4f46e5');
+            grad.addColorStop(1, '#22c55e');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, temp.width, temp.height);
+
+            ctx.fillStyle = 'rgba(255,255,255,0.18)';
+            for (let i = 0; i < 11; i++) {
+                ctx.beginPath();
+                ctx.arc(110 + i * 78, 120 + (i % 2) * 95, 55 + (i % 3) * 10, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+            ctx.fillRect(70, 470, 560, 130);
+
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 54px Arial';
+            ctx.fillText('Smart Image Studio', 95, 545);
+            ctx.font = '28px Arial';
+            ctx.fillText('Demo obrázok pripravený na úpravy', 98, 586);
+
+            const img = new Image();
+            img.onload = function () {
+                initializeWithImage(img);
+            };
+            img.src = temp.toDataURL('image/png');
+        }
+
+        // upload klik
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        // input change
+        fileInput.addEventListener('change', function () {
+            handleFiles(this.files);
+        });
+
+        // drag & drop
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(evt => {
+            dropZone.addEventListener(evt, function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            });
+        });
+
+        dropZone.addEventListener('dragover', () => {
+            dropZone.classList.add('dragover');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            dropZone.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        // tools
+        toolButtons.forEach(btn => {
+            btn.addEventListener('click', () => applyAction(btn.dataset.action));
+        });
+
+        // sliders
+        brightnessSlider.addEventListener('input', () => {
+            if (!hasImage) return;
+            renderFromBase();
+            const label = currentEffect === 'Žiadna' ? 'Jas / kontrast' : currentEffect + ' + tónové úpravy';
+            effectInfo.textContent = label;
+        });
+
+        contrastSlider.addEventListener('input', () => {
+            if (!hasImage) return;
+            renderFromBase();
+            const label = currentEffect === 'Žiadna' ? 'Jas / kontrast' : currentEffect + ' + tónové úpravy';
+            effectInfo.textContent = label;
+        });
+
+        saturationSlider.addEventListener('input', () => {
+            if (!hasImage) return;
+            renderFromBase();
+            const label = currentEffect === 'Žiadna' ? 'Jas / kontrast / sýtosť' : currentEffect + ' + tónové úpravy';
+            effectInfo.textContent = label;
+        });
+
+        resetBtn.addEventListener('click', resetToOriginal);
+
+        downloadBtn.addEventListener('click', () => {
+            if (!hasImage) return;
+            const link = document.createElement('a');
+            link.download = 'smart-image-studio-output.png';
+            link.href = editedCanvas.toDataURL('image/png');
+            link.click();
+        });
+
+        demoBtn.addEventListener('click', loadDemoImage);
+
+
+
+        resizeWidthInput.addEventListener('input', () => {
+    if (!hasImage || !keepAspectCheckbox.checked) return;
+
+    const width = parseInt(resizeWidthInput.value);
+    if (!width || width <= 0) return;
+
+    resizeHeightInput.value = Math.round(width / aspectRatio);
+});
+
+resizeHeightInput.addEventListener('input', () => {
+    if (!hasImage || !keepAspectCheckbox.checked) return;
+
+    const height = parseInt(resizeHeightInput.value);
+    if (!height || height <= 0) return;
+
+    resizeWidthInput.value = Math.round(height * aspectRatio);
+});
+
+resizeBtn.addEventListener('click', resizeImage);
+
+        setControlsEnabled(false);
+    </script>
+</body>
+
+</html>
